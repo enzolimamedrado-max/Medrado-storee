@@ -1,0 +1,331 @@
+
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MEDRADO | Sistema de Gestão</title>
+<style>
+:root{--black:#111;--panel:#1c1c1c;--gold:#c9a447;--gold2:#e8ce83;--bg:#f4f4f4;--line:#e8e8e8;--muted:#777}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:#222}
+button,input,select{font:inherit}button{cursor:pointer}
+.sidebar{position:fixed;inset:0 auto 0 0;width:235px;background:var(--black);color:#fff;padding:24px 15px;z-index:5}
+.brand{text-align:center;padding:15px 5px 28px;border-bottom:1px solid #333;margin-bottom:22px}
+.brand h2{margin:0;color:var(--gold2);letter-spacing:4px;font-size:23px}.brand p{font-size:10px;letter-spacing:2px;color:#aaa;margin:8px 0 0}
+nav button{display:block;width:100%;border:0;background:transparent;color:#bbb;text-align:left;padding:14px 13px;border-radius:7px;margin:4px 0}
+nav button:hover,nav button.active{background:#292929;color:var(--gold2)}
+nav button span{display:inline-block;width:27px}
+main{margin-left:235px;padding:28px;min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px;gap:12px}
+header h1{font-size:25px;margin:0}header p{color:var(--muted);font-size:13px;margin:6px 0 0}
+#today{font-size:13px;color:var(--muted)}
+.section{display:none}.section.active{display:block}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:20px}
+.card,.panel{background:white;border:1px solid var(--line);border-radius:11px;padding:20px;box-shadow:0 3px 12px #00000006}
+.card small{display:block;color:var(--muted);font-size:11px}.card .symbol{font-size:23px;color:var(--gold)}.card h2{font-size:24px;margin:12px 0 5px}
+.panel{margin-bottom:18px}.panel h3{font-size:17px;margin:0 0 17px}
+.form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.field{display:flex;flex-direction:column;gap:7px}.field label{font-size:12px;font-weight:bold;color:#666}
+.field input,.field select,.filters input,.filters select{width:100%;padding:11px;border:1px solid #ddd;border-radius:7px;background:#fff;min-width:0}
+.field input:focus,.field select:focus{outline:1px solid var(--gold)}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}
+.btn{border:0;border-radius:7px;padding:11px 15px;background:#171717;color:#fff;font-weight:bold}
+.btn.gold{background:var(--gold);color:#171717}.btn.red{background:#a83232}.btn.small{padding:7px 9px;font-size:11px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.filters input{max-width:260px}.filters select{max-width:220px}
+.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:600px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #eee;font-size:12px}
+th{background:#f8f8f8;color:#777;text-transform:uppercase;font-size:10px}
+.status{display:inline-block;padding:5px 8px;border-radius:5px;font-size:10px;font-weight:bold}
+.good{background:#e4f4e8;color:#23713a}.warning{background:#fff0d4;color:#956300}.bad{background:#ffe2e2;color:#a22}
+.empty{text-align:center;color:#999;padding:22px}
+.chart{height:170px;display:flex;align-items:end;gap:12px;padding:15px 5px 0}
+.bar-wrap{flex:1;height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:6px}
+.bar{width:min(42px,75%);background:var(--gold);border-radius:5px 5px 0 0;min-height:2px}
+.bar-wrap small{font-size:10px;color:#777}
+.notice{font-size:12px;color:#777;margin-top:12px;line-height:1.5}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.sidebar{width:62px;padding:12px 6px}.brand h2{font-size:9px;letter-spacing:0}.brand p{display:none}nav button{font-size:0;text-align:center;padding:14px 3px}nav button span{font-size:19px;width:auto}main{margin-left:62px;padding:14px}header h1{font-size:19px}#today{display:none}.cards{gap:8px}.card{padding:13px}.card h2{font-size:18px}.form-grid{grid-template-columns:1fr}.panel{padding:15px}}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="brand"><h2>MEDRADO</h2><p>PAINEL DE GESTÃO</p></div>
+  <nav>
+    <button class="active" data-tab="inicio"><span>▦</span>Dashboard</button>
+    <button data-tab="produtos"><span>◈</span>Produtos</button>
+    <button data-tab="estoque"><span>▤</span>Estoque</button>
+    <button data-tab="vendas"><span>▣</span>Vendas</button>
+    <button data-tab="financeiro"><span>＄</span>Financeiro</button>
+    <button data-tab="despesas"><span>↘</span>Despesas</button>
+  </nav>
+</aside>
+
+<main>
+<header><div><h1 id="pageTitle">Dashboard</h1><p>Organização e controle da sua loja.</p></div><div id="today"></div></header>
+
+<section id="inicio" class="section active">
+  <div class="cards">
+    <div class="card"><span class="symbol">＄</span><small>FATURAMENTO</small><h2 id="dashSales">R$ 0,00</h2><small>Total de vendas registradas</small></div>
+    <div class="card"><span class="symbol">◈</span><small>PRODUTOS</small><h2 id="dashProducts">0</h2><small>Cadastros ativos</small></div>
+    <div class="card"><span class="symbol">▤</span><small>ESTOQUE BAIXO</small><h2 id="dashLow">0</h2><small>Produtos com 5 unidades ou menos</small></div>
+    <div class="card"><span class="symbol">◆</span><small>RESULTADO ESTIMADO</small><h2 id="dashProfit">R$ 0,00</h2><small>Vendas menos custos e despesas</small></div>
+  </div>
+  <div class="panel"><h3>Vendas dos últimos 7 dias</h3><div class="chart" id="salesChart"></div></div>
+  <div class="panel"><h3>Últimas vendas</h3><div class="table-wrap"><table><thead><tr><th>Data</th><th>Produto</th><th>Qtd.</th><th>Pagamento</th><th>Total</th></tr></thead><tbody id="recentSales"></tbody></table></div></div>
+</section>
+
+<section id="produtos" class="section">
+  <div class="panel"><h3>Cadastrar produto</h3>
+    <form id="productForm">
+      <div class="form-grid">
+        <div class="field"><label>Nome do produto</label><input id="pName" required placeholder="Ex.: Camiseta básica"></div>
+        <div class="field"><label>Categoria</label><select id="pCategory"><option>Camisetas</option><option>Calças</option><option>Bermudas</option><option>Camisas</option><option>Calçados</option><option>Bonés</option><option>Acessórios</option><option>Outros</option></select></div>
+        <div class="field"><label>Tamanho</label><select id="pSize"><option>Único</option><option>P</option><option>M</option><option>G</option><option>GG</option><option>XG</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option></select></div>
+        <div class="field"><label>Cor</label><input id="pColor" placeholder="Ex.: Preto"></div>
+        <div class="field"><label>Preço de custo (R$)</label><input id="pCost" type="number" min="0" step="0.01" required></div>
+        <div class="field"><label>Preço de venda (R$)</label><input id="pPrice" type="number" min="0" step="0.01" required></div>
+        <div class="field"><label>Quantidade inicial</label><input id="pQty" type="number" min="0" step="1" required></div>
+      </div>
+      <div class="actions"><button class="btn gold" type="submit">+ Cadastrar produto</button></div>
+    </form>
+  </div>
+  <div class="panel"><h3>Produtos cadastrados</h3>
+    <div class="filters"><input id="searchProduct" placeholder="Buscar produto..." ><select id="filterCategory"><option value="">Todas as categorias</option><option>Camisetas</option><option>Calças</option><option>Bermudas</option><option>Camisas</option><option>Calçados</option><option>Bonés</option><option>Acessórios</option><option>Outros</option></select></div>
+    <div class="table-wrap"><table><thead><tr><th>Produto</th><th>Categoria</th><th>Tam.</th><th>Cor</th><th>Custo</th><th>Venda</th><th>Estoque</th><th>Ações</th></tr></thead><tbody id="productList"></tbody></table></div>
+  </div>
+</section>
+
+<section id="estoque" class="section">
+  <div class="panel"><h3>Movimentação de estoque</h3>
+    <form id="stockForm"><div class="form-grid">
+      <div class="field"><label>Produto</label><select id="stockProduct" required></select></div>
+      <div class="field"><label>Movimentação</label><select id="stockType"><option value="entrada">Entrada</option><option value="saida">Saída</option></select></div>
+      <div class="field"><label>Quantidade</label><input id="stockQty" type="number" min="1" step="1" required></div>
+    </div><div class="actions"><button class="btn gold">Registrar movimentação</button></div></form>
+  </div>
+  <div class="panel"><h3>Posição atual do estoque</h3><div class="table-wrap"><table><thead><tr><th>Produto</th><th>Tamanho</th><th>Cor</th><th>Quantidade</th><th>Situação</th></tr></thead><tbody id="stockList"></tbody></table></div></div>
+</section>
+
+<section id="vendas" class="section">
+  <div class="panel"><h3>Registrar venda</h3>
+    <form id="saleForm"><div class="form-grid">
+      <div class="field"><label>Produto</label><select id="saleProduct" required></select></div>
+      <div class="field"><label>Quantidade</label><input id="saleQty" type="number" min="1" step="1" value="1" required></div>
+      <div class="field"><label>Forma de pagamento</label><select id="salePayment"><option>Pix</option><option>Dinheiro</option><option>Cartão de débito</option><option>Cartão de crédito</option><option>Outro</option></select></div>
+      <div class="field"><label>Cliente (opcional)</label><input id="saleClient" placeholder="Nome do cliente"></div>
+    </div><div class="actions"><button class="btn gold">Finalizar venda</button></div></form>
+    <p class="notice">Ao registrar a venda, o sistema desconta automaticamente os itens do estoque.</p>
+  </div>
+  <div class="panel"><h3>Histórico de vendas</h3><div class="table-wrap"><table><thead><tr><th>Data</th><th>Produto</th><th>Cliente</th><th>Qtd.</th><th>Pagamento</th><th>Total</th></tr></thead><tbody id="salesList"></tbody></table></div></div>
+</section>
+
+<section id="financeiro" class="section">
+  <div class="cards">
+    <div class="card"><small>FATURAMENTO</small><h2 id="finRevenue">R$ 0,00</h2></div>
+    <div class="card"><small>CUSTO DAS MERCADORIAS VENDIDAS</small><h2 id="finCost">R$ 0,00</h2></div>
+    <div class="card"><small>DESPESAS</small><h2 id="finExpenses">R$ 0,00</h2></div>
+    <div class="card"><small>RESULTADO ESTIMADO</small><h2 id="finProfit">R$ 0,00</h2></div>
+  </div>
+  <div class="panel"><h3>Resumo financeiro</h3><p class="notice">Resultado estimado = faturamento das vendas − custo dos produtos vendidos − despesas cadastradas. Não substitui uma contabilidade completa.</p></div>
+</section>
+
+<section id="despesas" class="section">
+  <div class="panel"><h3>Registrar despesa</h3>
+    <form id="expenseForm"><div class="form-grid">
+      <div class="field"><label>Descrição</label><input id="eDescription" required placeholder="Ex.: Conta de energia"></div>
+      <div class="field"><label>Categoria</label><select id="eCategory"><option>Aluguel</option><option>Água e energia</option><option>Internet</option><option>Salários</option><option>Compras</option><option>Transporte</option><option>Outros</option></select></div>
+      <div class="field"><label>Valor (R$)</label><input id="eValue" type="number" min="0.01" step="0.01" required></div>
+    </div><div class="actions"><button class="btn gold">Salvar despesa</button></div></form>
+  </div>
+  <div class="panel"><h3>Despesas registradas</h3><div class="table-wrap"><table><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Valor</th><th>Ação</th></tr></thead><tbody id="expenseList"></tbody></table></div></div>
+</section>
+
+<div class="panel">
+  <div class="actions">
+    <button class="btn" id="exportBtn" type="button">Exportar backup</button>
+    <button class="btn" id="importBtn" type="button">Importar backup</button>
+    <input id="importFile" type="file" accept=".json,application/json" hidden>
+  </div>
+  <p class="notice">Os dados ficam salvos neste navegador. Faça backups regularmente e evite limpar os dados do navegador. Este sistema não sincroniza automaticamente entre dispositivos.</p>
+</div>
+<div class="notice" style="text-align:center;padding:10px">MEDRADO • SISTEMA DE GESTÃO</div>
+</main>
+
+<script>
+const STORAGE_KEY = "medrado_gestao_v1";
+let state = loadState();
+
+function loadState(){
+  try{
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if(saved && Array.isArray(saved.products) && Array.isArray(saved.sales) && Array.isArray(saved.expenses))
+      return saved;
+  }catch(e){}
+  return {products:[],sales:[],expenses:[]};
+}
+function save(){
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+  render();
+}
+function money(value){
+  return Number(value||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+}
+function dateText(value){
+  return new Date(value).toLocaleDateString("pt-BR");
+}
+function safe(text){
+  return String(text??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function showTab(id,button){
+  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+  const selected=button||document.querySelector(`nav button[data-tab="${id}"]`);
+  if(selected)selected.classList.add("active");
+  const names={inicio:"Dashboard",produtos:"Produtos",estoque:"Estoque",vendas:"Vendas",financeiro:"Financeiro",despesas:"Despesas"};
+  document.getElementById("pageTitle").textContent=names[id]||"Painel";
+}
+document.querySelectorAll("nav button").forEach(button=>{
+  button.addEventListener("click",()=>showTab(button.dataset.tab,button));
+});
+document.getElementById("today").textContent=new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"long",year:"numeric"});
+
+document.getElementById("productForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const product={
+    id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),
+    name:document.getElementById("pName").value.trim(),
+    category:document.getElementById("pCategory").value,
+    size:document.getElementById("pSize").value,
+    color:document.getElementById("pColor").value.trim(),
+    cost:Number(document.getElementById("pCost").value),
+    price:Number(document.getElementById("pPrice").value),
+    qty:Number(document.getElementById("pQty").value)
+  };
+  if(!product.name || product.cost<0 || product.price<0 || product.qty<0){alert("Confira os dados do produto.");return;}
+  state.products.push(product);e.target.reset();save();alert("Produto cadastrado!");
+});
+document.getElementById("searchProduct").addEventListener("input",render);
+document.getElementById("filterCategory").addEventListener("change",render);
+
+function removeProduct(id){
+  const hasSales=state.sales.some(s=>s.productId===id);
+  if(hasSales){alert("Este produto possui vendas no histórico e não pode ser excluído. Você pode deixar o estoque zerado.");return;}
+  if(confirm("Deseja excluir este produto?")){
+    state.products=state.products.filter(p=>p.id!==id);save();
+  }
+}
+function renderProducts(){
+  const query=(document.getElementById("searchProduct").value||"").toLowerCase();
+  const category=document.getElementById("filterCategory").value;
+  const list=state.products.filter(p=>(p.name+" "+p.color).toLowerCase().includes(query)&&(!category||p.category===category));
+  document.getElementById("productList").innerHTML=list.length?list.map(p=>`
+    <tr><td>${safe(p.name)}</td><td>${safe(p.category)}</td><td>${safe(p.size)}</td><td>${safe(p.color)}</td>
+    <td>${money(p.cost)}</td><td>${money(p.price)}</td><td>${p.qty}</td>
+    <td><button class="btn red small" onclick="removeProduct('${p.id}')">Excluir</button></td></tr>`).join(""):`<tr><td colspan="8" class="empty">Nenhum produto cadastrado.</td></tr>`;
+}
+function updateSelects(){
+  ["stockProduct","saleProduct"].forEach(id=>{
+    const select=document.getElementById(id),old=select.value;
+    select.innerHTML=state.products.length?state.products.map(p=>`<option value="${p.id}">${safe(p.name)} — ${safe(p.size)} / ${safe(p.color)} (Estoque: ${p.qty})</option>`).join(""):'<option value="">Cadastre um produto primeiro</option>';
+    if(state.products.some(p=>p.id===old))select.value=old;
+  });
+}
+document.getElementById("stockForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const id=document.getElementById("stockProduct").value;
+  const p=state.products.find(x=>x.id===id);
+  const qty=Number(document.getElementById("stockQty").value);
+  if(!p||!Number.isInteger(qty)||qty<1){alert("Selecione um produto e informe uma quantidade válida.");return;}
+  const type=document.getElementById("stockType").value;
+  if(type==="saida"&&qty>p.qty){alert("Estoque insuficiente.");return;}
+  p.qty+=type==="entrada"?qty:-qty;
+  e.target.reset();save();alert("Estoque atualizado!");
+});
+function renderStock(){
+  document.getElementById("stockList").innerHTML=state.products.length?state.products.map(p=>{
+    const status=p.qty===0?'<span class="status bad">Sem estoque</span>':p.qty<=5?'<span class="status warning">Estoque baixo</span>':'<span class="status good">Disponível</span>';
+    return `<tr><td>${safe(p.name)}</td><td>${safe(p.size)}</td><td>${safe(p.color)}</td><td>${p.qty}</td><td>${status}</td></tr>`;
+  }).join(""):'<tr><td colspan="5" class="empty">Nenhum produto cadastrado.</td></tr>';
+}
+document.getElementById("saleForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const p=state.products.find(x=>x.id===document.getElementById("saleProduct").value);
+  const qty=Number(document.getElementById("saleQty").value);
+  if(!p||!Number.isInteger(qty)||qty<1){alert("Selecione um produto e uma quantidade válida.");return;}
+  if(qty>p.qty){alert("Quantidade maior que o estoque disponível.");return;}
+  const sale={
+    id:Date.now(),productId:p.id,product:p.name,qty,
+    payment:document.getElementById("salePayment").value,
+    client:document.getElementById("saleClient").value.trim(),
+    price:p.price,cost:p.cost,total:p.price*qty,date:new Date().toISOString()
+  };
+  p.qty-=qty;state.sales.unshift(sale);e.target.reset();document.getElementById("saleQty").value=1;
+  save();alert("Venda registrada com sucesso!");
+});
+document.getElementById("expenseForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const value=Number(document.getElementById("eValue").value);
+  if(!Number.isFinite(value)||value<=0){alert("Informe um valor válido.");return;}
+  state.expenses.unshift({id:Date.now(),description:document.getElementById("eDescription").value.trim(),category:document.getElementById("eCategory").value,value,date:new Date().toISOString()});
+  e.target.reset();save();alert("Despesa registrada!");
+});
+function removeExpense(id){
+  if(confirm("Excluir esta despesa?")){state.expenses=state.expenses.filter(x=>x.id!==id);save();}
+}
+function totals(){
+  const revenue=state.sales.reduce((a,s)=>a+s.total,0);
+  const cost=state.sales.reduce((a,s)=>a+s.cost*s.qty,0);
+  const expenses=state.expenses.reduce((a,x)=>a+x.value,0);
+  return {revenue,cost,expenses,profit:revenue-cost-expenses};
+}
+function renderSales(){
+  const rows=state.sales;
+  document.getElementById("salesList").innerHTML=rows.length?rows.map(s=>`<tr><td>${dateText(s.date)}</td><td>${safe(s.product)}</td><td>${safe(s.client||"—")}</td><td>${s.qty}</td><td>${safe(s.payment)}</td><td>${money(s.total)}</td></tr>`).join(""):'<tr><td colspan="6" class="empty">Nenhuma venda registrada.</td></tr>';
+  document.getElementById("recentSales").innerHTML=rows.length?rows.slice(0,5).map(s=>`<tr><td>${dateText(s.date)}</td><td>${safe(s.product)}</td><td>${s.qty}</td><td>${safe(s.payment)}</td><td>${money(s.total)}</td></tr>`).join(""):'<tr><td colspan="5" class="empty">Nenhuma venda registrada.</td></tr>';
+}
+function renderExpenses(){
+  document.getElementById("expenseList").innerHTML=state.expenses.length?state.expenses.map(x=>`<tr><td>${dateText(x.date)}</td><td>${safe(x.description)}</td><td>${safe(x.category)}</td><td>${money(x.value)}</td><td><button class="btn red small" onclick="removeExpense(${x.id})">Excluir</button></td></tr>`).join(""):'<tr><td colspan="5" class="empty">Nenhuma despesa registrada.</td></tr>';
+}
+function renderChart(){
+  const days=[];
+  for(let i=6;i>=0;i--){
+    const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);
+    const next=new Date(d);next.setDate(next.getDate()+1);
+    const sum=state.sales.filter(s=>new Date(s.date)>=d&&new Date(s.date)<next).reduce((a,s)=>a+s.total,0);
+    days.push({label:d.toLocaleDateString("pt-BR",{weekday:"short"}),sum});
+  }
+  const max=Math.max(...days.map(d=>d.sum),1);
+  document.getElementById("salesChart").innerHTML=days.map(d=>`<div class="bar-wrap"><small>${money(d.sum)}</small><div class="bar" style="height:${Math.max(2,d.sum/max*100)}%"></div><small>${d.label}</small></div>`).join("");
+}
+function render(){
+  const t=totals();
+  document.getElementById("dashSales").textContent=money(t.revenue);
+  document.getElementById("dashProducts").textContent=state.products.length;
+  document.getElementById("dashLow").textContent=state.products.filter(p=>p.qty<=5).length;
+  document.getElementById("dashProfit").textContent=money(t.profit);
+  document.getElementById("finRevenue").textContent=money(t.revenue);
+  document.getElementById("finCost").textContent=money(t.cost);
+  document.getElementById("finExpenses").textContent=money(t.expenses);
+  document.getElementById("finProfit").textContent=money(t.profit);
+  updateSelects();renderProducts();renderStock();renderSales();renderExpenses();renderChart();
+}
+document.getElementById("exportBtn").addEventListener("click",()=>{
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download="backup-medrado.json";a.click();URL.revokeObjectURL(url);
+});
+document.getElementById("importBtn").addEventListener("click",()=>document.getElementById("importFile").click());
+document.getElementById("importFile").addEventListener("change",async e=>{
+  const file=e.target.files[0];if(!file)return;
+  try{
+    const data=JSON.parse(await file.text());
+    if(!Array.isArray(data.products)||!Array.isArray(data.sales)||!Array.isArray(data.expenses))throw new Error();
+    if(!confirm("Importar este backup substituirá os dados atuais. Continuar?"))return;
+    state=data;save();alert("Backup importado!");
+  }catch(err){alert("Arquivo inválido. Selecione um backup JSON deste sistema.");}
+  e.target.value="";
+});
+render();
+</script>
+</body>
+</html>
